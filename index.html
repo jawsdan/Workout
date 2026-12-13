@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a2e37">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Balance">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Balance – calories & fitness</title>
+<style>
+:root{
+  --bg:#2a2e37; --card:#0d0e13; --card2:#15161d; --line:#3b3f4b;
+  --text:#f4f4f7; --dim:#a9adba; --green:#7be0a4; --amber:#f0c36a; --red:#f08a8a;
+  --purple:#7b4a7d; --slate:#6a6b8a; --track:#33364200; --ringtrack:#3a3d4a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:500 16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{min-height:100dvh;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
+main{max-width:460px;margin:0 auto;padding:0 14px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
+
+header{display:flex;align-items:center;justify-content:space-between;
+  background:var(--card);margin:0 -14px 6px;padding:14px 20px}
+header .name{font-weight:700;font-size:17px}
+header .status{font-size:15px;color:var(--green)}
+header .status.warn{color:var(--amber)}
+.avatar{width:42px;height:42px;border-radius:50%;background:#e9e6ef;color:#2a2e37;
+  display:grid;place-items:center;font-weight:800;font-size:17px;border:2px solid #fff}
+
+h2{font-size:15px;font-weight:500;color:var(--text);margin:14px 6px 8px}
+
+.card{display:block;width:100%;background:var(--card);border-radius:10px;padding:16px;
+  margin-bottom:8px;border:2px solid transparent;transition:border-color .15s}
+.card.sel{border-color:#fff}
+.card:active{border-color:#8a8d99}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.title{font-weight:700;font-size:17px}
+.sub{font-size:16px;font-weight:600}
+.ring{width:66px;height:66px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;display:block}
+.ring .ic{position:absolute;inset:0;display:grid;place-items:center}
+.ring .ic svg{width:22px;height:22px;fill:#fff}
+
+.banner{margin-top:14px;border-radius:6px;padding:12px 14px;background:var(--slate);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;width:100%}
+.banner.go{background:var(--purple);display:block}
+.banner.go .row{margin-bottom:10px}
+.banner.over{background:#8a4a4a}
+.banner svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;flex:none}
+.bar{height:8px;border-radius:8px;background:#1b1420;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:8px}
+
+.body-lines{font-weight:700;font-size:16.5px;line-height:1.45}
+.body-lines span{font-weight:600}
+.small{font-size:13.5px;color:var(--dim);font-weight:500;margin-top:8px}
+.verdict{font-size:16.5px;font-weight:600}
+.verdict.lose{color:#9fd0ff}.verdict.gain{color:var(--amber)}.verdict.keep{color:var(--text)}
+
+.avg{display:flex;gap:8px;align-items:center;margin-top:12px}
+.avg input{flex:1;min-width:0}
+input,select{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%;color:var(--text)}
+input:focus,select:focus{outline:2px solid #fff;outline-offset:0}
+label{display:block;font-size:13.5px;color:var(--dim);margin:12px 0 5px}
+.btn{background:#fff;color:#111;border-radius:8px;padding:12px 16px;font-weight:700;text-align:center;display:block;width:100%;margin-top:16px}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.sm{width:auto;margin:0;padding:10px 14px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+dialog{border:0;padding:0;background:#1b1d25;color:var(--text);width:100%;max-width:460px;
+  margin:auto auto 0;border-radius:16px 16px 0 0;max-height:88dvh}
+dialog::backdrop{background:rgba(8,9,12,.65)}
+.sheet{padding:18px 18px calc(22px + env(safe-area-inset-bottom));overflow:auto;max-height:88dvh}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.sheet .x{float:right;font-size:22px;line-height:1;color:var(--dim);padding:4px 8px}
+ul.list{list-style:none;margin:14px 0 0;padding:0}
+ul.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+ul.list .del{color:var(--dim);padding:4px 8px;font-size:18px}
+.switch{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.switch input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#fff}
+.switch input[type=time]{width:auto;margin-left:auto}
+.switch span{flex:1}
+.note{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13.5px;color:var(--dim);margin-top:12px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:#fff;color:#111;font-weight:600;padding:10px 16px;border-radius:24px;font-size:14.5px;
+  opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+#toast.on{opacity:1}
+.foot{display:flex;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><div class="name" id="hName">You</div><div class="status" id="hStatus">Healthy</div></div>
+    <button class="avatar" id="avatar" aria-label="Profile">?</button>
+  </header>
+
+  <h2>Fitness</h2>
+  <div class="card" id="cStrength"></div>
+  <div class="card" id="cCardio"></div>
+  <div class="card" id="cCal"></div>
+
+  <h2>Body &amp; Nutrition</h2>
+  <button class="card" id="cBody"></button>
+  <div class="card" id="cBalance"></div>
+
+  <div class="foot">
+    <button class="btn ghost" id="bRem">Reminders</button>
+    <button class="btn ghost" id="bProfile">Profile</button>
+  </div>
+</main>
+
+<dialog id="dFood"><div class="sheet">
+  <button class="x" data-close>×</button><h3>Log calories</h3>
+  <div class="small" id="foodSum"></div>
+  <form id="fFood">
+    <label>What did you eat? (optional)</label><input id="foodName" placeholder="e.g. Chicken and rice" autocomplete="off">
+    <label>Calories (kcal)</label><input id="foodK" type="number" inputmode="numeric" min="1" max="9999" required placeholder="450">
+    <div class="chips" id="quick"></div>
+    <button class="btn">Add</button>
+  </form>
+  <ul class="list" id="foodList"></ul>
+</div></dialog>
+
+<dialog id="dProfile"><div class="sheet">
+  <button class="x" data-close>×</button><h3>Profile</h3>
+  <div class="small">Used to estimate how many calories you burn per day.</div>
+  <form id="fProfile">
+    <label>Name</label><input id="pName" maxlength="24" placeholder="Your name">
+    <div class="two">
+      <div><label>Sex</label><select id="pSex"><option value="m">Male</option><option value="f">Female</option></select></div>
+      <div><label>Age</label><input id="pAge" type="number" inputmode="numeric" min="13" max="100" required></div>
+      <div><label>Height (cm)</label><input id="pH" type="number" inputmode="decimal" min="120" max="230" required></div>
+      <div><label>Weight (kg)</label><input id="pW" type="number" inputmode="decimal" step="0.1" min="30" max="300" required></div>
+    </div>
+    <label>Everyday activity</label>
+    <select id="pAct">
+      <option value="1.2">Mostly sitting</option>
+      <option value="1.375">Lightly active</option>
+      <option value="1.55">Moderately active</option>
+      <option value="1.725">Very active</option>
+    </select>
+    <label>Goal</label>
+    <select id="pGoal"><option value="-500">Lose weight</option><option value="0">Maintain weight</option><option value="300">Gain weight</option></select>
+    <button class="btn">Save</button>
+  </form>
+</div></dialog>
+
+<dialog id="dRem"><div class="sheet">
+  <button class="x" data-close>×</button><h3>Reminders</h3>
+  <div class="small" id="remState"></div>
+  <div id="remRows" style="margin-top:12px"></div>
+  <button class="btn" id="remEnable">Turn on notifications</button>
+  <button class="btn ghost" id="remTest">Send a test notification</button>
+  <div class="note">Reminders fire while the app is open or running in the background. On iPhone, first add this page to your Home Screen (Share → Add to Home Screen), then open it from there and turn notifications on.</div>
+</div></dialog>
+
+<dialog id="dBody"><div class="sheet">
+  <button class="x" data-close>×</button><h3>Body</h3>
+  <div id="bodyDetail"></div>
+</div></dialog>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const KEY = 'balance.v1';
+const DAY = 864e5;
+const ICONS = {
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.200 2.900 4.500 6.500 4.500c2 0 3.400 1 4.500 2.500 1.100-1.500 2.500-2.500 4.500-2.500 3.600 0 5.600 3.700 4.100 7.200C19.500 16.400 12 21 12 21z"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24"><path d="M13.500 2 4 13.500h6L9 22l10-12h-6.200z"/></svg>',
+  flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4-3 5.500-3 9a3 3 0 0 0 1 2.300C10 11 11.500 10 12 8.500c3 2 5 4.800 5 7.500a5 5 0 0 1-10 0c0-1 .2-1.800.5-2.500C5.500 14.500 5 16 5 17a7 7 0 0 0 14 0c0-6-5-9-7-15z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  glass:'<svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg>'
+};
+const defaults = () => ({
+  profile:null, foods:{}, workouts:[], manualAvg:null, fired:{},
+  rem:{on:false, items:[
+    {id:'breakfast', label:'Log breakfast', time:'08:30', on:true},
+    {id:'lunch', label:'Log lunch', time:'13:00', on:true},
+    {id:'dinner', label:'Log dinner', time:'19:00', on:true},
+    {id:'workout', label:'Workout reminder', time:'17:30', on:true},
+    {id:'summary', label:'Daily calorie summary', time:'21:00', on:true}
+  ]}
+});
+let S = defaults();
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2600); }
+
+/* ---------- calculations ---------- */
+const dayTotal = k => (S.foods[k] || []).reduce((a, f) => a + f.k, 0);
+function tdee(){
+  const p = S.profile; if (!p) return null;
+  const bmr = 10*p.weight + 6.25*p.height - 5*p.age + (p.sex === 'm' ? 5 : -161); // Mifflin-St Jeor
+  return bmr * p.act;
+}
+function loggedAvg(){
+  let sum = 0, n = 0;
+  for (let i = 0; i < 7; i++){ const k = dkey(new Date(Date.now() - i*DAY)); if ((S.foods[k]||[]).length){ sum += dayTotal(k); n++; } }
+  return n ? {avg: sum/n, days:n} : null;
+}
+function avgCalories(){ if (S.manualAvg) return {avg:S.manualAvg, manual:true}; return loggedAvg(); }
+function balance(){
+  const t = tdee(), a = avgCalories(); if (!t || !a) return null;
+  const diff = a.avg - t, kgWeek = diff * 7 / 7700;
+  return {diff, kgWeek, avg:a.avg, tdee:t, src:a, dir: Math.abs(diff) < 100 ? 'keep' : diff < 0 ? 'lose' : 'gain'};
+}
+function level(type){
+  const since = Date.now() - 28*DAY;
+  const n = S.workouts.filter(w => w.type === type && w.t >= since).length;
+  const lvl = Math.min(4, 1 + Math.floor(n / 4));
+  return {n, lvl, prog: lvl === 4 ? 1 : (n % 4) / 4, doneToday: S.workouts.some(w => w.type === type && w.d === dkey())};
+}
+function bodyInfo(){
+  const p = S.profile, st = level('strength');
+  const muscle = ['Low','Medium','High','Very high'][st.lvl - 1];
+  if (!p) return {muscle, fat:'–', build:'Body', bf:null, bmi:null};
+  const bmi = p.weight / Math.pow(p.height/100, 2);
+  const bf = 1.2*bmi + 0.23*p.age - (p.sex === 'm' ? 16.2 : 5.4); // Deurenberg estimate
+  const cut = p.sex === 'm' ? [14, 22] : [22, 30];
+  const fat = bf < cut[0] ? 'Low' : bf < cut[1] ? 'Medium' : 'High';
+  const build = fat === 'Low' ? (st.lvl >= 3 ? 'Athletic' : 'Lean') : fat === 'Medium' ? (st.lvl >= 3 ? 'Strong' : 'Average') : (st.lvl >= 3 ? 'Powerful' : 'Soft');
+  return {muscle, fat, build, bf, bmi};
+}
+
+/* ---------- rendering ---------- */
+function ring(frac, icon){
+  const r = 27, c = 2*Math.PI*r, f = Math.max(0, Math.min(1, frac));
+  return `<div class="ring"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="${r}" fill="none" stroke="#3a3d4a" stroke-width="7"/>
+  <circle cx="33" cy="33" r="${r}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 33 33)"/></svg>
+  <div class="ic">${ICONS[icon]}</div></div>`;
+}
+function workoutCard(el, type, name, icon){
+  const L = level(type), now = new Date();
+  const left = 1 - (now.getHours()*60 + now.getMinutes()) / 1440;
+  el.innerHTML = `<div class="row"><div><div class="title">${name}</div><div class="sub">Level ${L.lvl}/4</div></div>${ring(L.prog, icon)}</div>` +
+    (L.doneToday
+      ? `<button class="banner" data-undo="${type}"><span>Workout complete.<br>Rest and recover.</span>${ICONS.clock}</button>`
+      : `<button class="banner go" data-log="${type}"><div class="row"><span>Workout window</span>${ICONS.glass}</div><div class="bar"><i style="width:${Math.round(left*100)}%"></i></div></button>`) +
+    `<div class="small">${L.n} session${L.n===1?'':'s'} in the last 4 weeks${L.lvl<4?` · ${4 - L.n%4} more to level ${L.lvl+1}`:' · top level'}</div>`;
+}
+function render(){
+  const p = S.profile, t = tdee(), b = balance(), today = dayTotal(dkey());
+  $('hName').textContent = p && p.name ? p.name : 'You';
+  $('avatar').textContent = p && p.name ? p.name[0].toUpperCase() : '?';
+  const hs = $('hStatus');
+  if (!p) { hs.textContent = 'Tap to set up your profile'; hs.className = 'status warn'; }
+  else if (!b) { hs.textContent = 'Log calories to see your trend'; hs.className = 'status warn'; }
+  else {
+    const want = p.goal < 0 ? 'lose' : p.goal > 0 ? 'gain' : 'keep', ok = b.dir === want;
+    hs.textContent = ok ? 'On track' : 'Off track for your goal'; hs.className = 'status' + (ok ? '' : ' warn');
+  }
+
+  workoutCard($('cStrength'), 'strength', 'Strength Workout', 'heart');
+  workoutCard($('cCardio'), 'cardio', 'Cardio Workout', 'bolt');
+
+  const target = t ? t + p.goal : null, leftK = target ? target - today : null;
+  $('cCal').innerHTML = `<div class="row"><div><div class="title">Calories</div><div class="sub">${fmt(today)}${target?` / ${fmt(target)}`:''} kcal</div></div>${ring(target ? today/target : 0, 'flame')}</div>` +
+    (target && leftK < 0
+      ? `<button class="banner over" data-food><span>Over target by ${fmt(-leftK)} kcal.</span>${ICONS.clock}</button>`
+      : `<button class="banner go" data-food><div class="row"><span>${target ? fmt(leftK)+' kcal left today' : 'Log what you eat'}</span><span style="font-size:22px;line-height:1">+</span></div><div class="bar"><i style="width:${target?Math.round(Math.max(0,leftK/target)*100):100}%"></i></div></button>`);
+
+  const bi = bodyInfo();
+  $('cBody').innerHTML = `<div class="body-lines">${bi.build}<br><span>Muscle - ${bi.muscle}</span><br><span>Body Fat - ${bi.fat}</span></div>`;
+
+  let v;
+  if (!p) v = `<div class="verdict">Set up your profile first</div>`;
+  else if (!b) v = `<div class="verdict">Enter your average calories</div>`;
+  else {
+    const txt = {keep:'You will maintain weight', lose:'You will lose weight', gain:'You will gain weight'}[b.dir];
+    const rate = b.dir === 'keep' ? `About ${fmt(b.avg)} kcal in, ${fmt(b.tdee)} kcal out.`
+      : `About ${Math.abs(b.kgWeek).toFixed(2)} kg per week (${b.diff>0?'+':'−'}${fmt(Math.abs(b.diff))} kcal/day). In 4 weeks: ~${(p.weight + b.kgWeek*4).toFixed(1)} kg.`;
+    v = `<div class="verdict ${b.dir}">${txt}</div><div class="small">${rate}</div>`;
+  }
+  const la = loggedAvg();
+  $('cBalance').innerHTML = `<div class="title">Calorie Balance</div>${v}
+    <div class="avg"><input id="avgIn" type="number" inputmode="numeric" min="500" max="9000" aria-label="Average daily calories"
+      placeholder="${la ? fmt(la.avg)+' (from your log)' : 'Average kcal per day'}" value="${S.manualAvg || ''}">
+      <button class="btn sm" id="avgSet">Set</button></div>
+    <div class="small">${S.manualAvg ? 'Using the average you typed. Clear the box and press Set to use your log.' : la ? `Using your ${la.days}-day logged average. Type a number to override.` : 'Type your average daily calories, or log meals and it is worked out for you.'}${t?` You burn about ${fmt(t)} kcal/day.`:''}</div>`;
+}
+
+/* ---------- actions ---------- */
+function openD(id){ const d=$(id); if(!d.open) d.showModal(); }
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-close],[data-log],[data-undo],[data-food],[data-delfood],[data-quick]');
+  if (e.target.tagName === 'DIALOG') e.target.close();
+  if (!el) return;
+  if (el.dataset.close !== undefined) el.closest('dialog').close();
+  else if (el.dataset.log){ S.workouts.push({type:el.dataset.log, d:dkey(), t:Date.now()}); save(); render(); toast('Workout logged. Nice work!'); }
+  else if (el.dataset.undo){
+    if (confirm('Remove today\'s ' + el.dataset.undo + ' workout?')){
+      const i = S.workouts.findIndex(w => w.type === el.dataset.undo && w.d === dkey()); if (i >= 0) S.workouts.splice(i,1); save(); render();
+    }
+  }
+  else if (el.dataset.food !== undefined){ renderFood(); openD('dFood'); }
+  else if (el.dataset.delfood !== undefined){ S.foods[dkey()].splice(+el.dataset.delfood,1); save(); renderFood(); render(); }
+  else if (el.dataset.quick){ $('foodK').value = el.dataset.quick; $('foodK').focus(); }
+});
+$('cBalance').addEventListener('click', e => {
+  if (e.target.id !== 'avgSet') return;
+  const v = parseInt($('avgIn').value, 10);
+  if ($('avgIn').value && !(v >= 500 && v <= 9000)) return toast('Enter a number between 500 and 9000');
+  S.manualAvg = v || null; save(); render();
+  if (!S.profile) { toast('Add your profile to get a prediction'); openProfile(); }
+});
+$('cBalance').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'avgIn') $('avgSet').click(); });
+
+function renderFood(){
+  const list = S.foods[dkey()] || [];
+  $('foodSum').textContent = `Today: ${fmt(dayTotal(dkey()))} kcal`;
+  $('quick').innerHTML = [100,250,400,600,800].map(k => `<button type="button" class="chip" data-quick="${k}">${k}</button>`).join('');
+  $('foodList').innerHTML = list.map((f,i) => `<li><span>${esc(f.n || 'Food')}</span><span>${fmt(f.k)} kcal <button class="del" data-delfood="${i}" aria-label="Delete">×</button></span></li>`).join('');
+}
+$('fFood').addEventListener('submit', e => {
+  e.preventDefault();
+  const k = parseInt($('foodK').value, 10); if (!(k > 0)) return;
+  (S.foods[dkey()] = S.foods[dkey()] || []).push({n:$('foodName').value.trim(), k, t:Date.now()});
+  save(); $('foodName').value = ''; $('foodK').value = ''; renderFood(); render(); toast(`Added ${fmt(k)} kcal`);
+});
+
+function openProfile(){
+  const p = S.profile || {name:'', sex:'m', age:'', height:'', weight:'', act:1.375, goal:0};
+  $('pName').value = p.name; $('pSex').value = p.sex; $('pAge').value = p.age; $('pH').value = p.height; $('pW').value = p.weight;
+  $('pAct').value = p.act; $('pGoal').value = p.goal; openD('dProfile');
+}
+$('fProfile').addEventListener('submit', e => {
+  e.preventDefault();
+  S.profile = {name:$('pName').value.trim(), sex:$('pSex').value, age:+$('pAge').value, height:+$('pH').value, weight:+$('pW').value, act:+$('pAct').value, goal:+$('pGoal').value};
+  save(); $('dProfile').close(); render();
+});
+$('avatar').onclick = $('bProfile').onclick = openProfile;
+document.querySelector('header > div').onclick = () => { if (!S.profile) openProfile(); };
+
+$('cBody').onclick = () => {
+  const bi = bodyInfo(), st = level('strength'), p = S.profile;
+  $('bodyDetail').innerHTML = `<ul class="list">
+    <li><span>Muscle level</span><span>${bi.muscle} (${st.lvl}/4)</span></li>
+    <li><span>Strength sessions, last 4 weeks</span><span>${st.n}</span></li>
+    <li><span>Body fat (estimate)</span><span>${bi.bf==null?'–':bi.fat+' · ~'+Math.max(3,bi.bf).toFixed(0)+'%'}</span></li>
+    <li><span>BMI</span><span>${bi.bmi==null?'–':bi.bmi.toFixed(1)}</span></li>
+    <li><span>Weight</span><span>${p?p.weight+' kg':'–'}</span></li></ul>
+    <div class="note">Muscle level rises with regular strength training: every 4 strength sessions in a rolling 4-week window moves you up a level, and it drops again if you stop. Body fat is a rough estimate from your height, weight, age and sex, not a measurement.</div>
+    <button class="btn ghost" id="bodyEdit">Update weight / profile</button>`;
+  $('bodyEdit').onclick = () => { $('dBody').close(); openProfile(); };
+  openD('dBody');
+};
+
+/* ---------- notifications ---------- */
+let swReg = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => swReg = r).catch(() => {});
+const canNotify = () => 'Notification' in window;
+const notifyOn = () => canNotify() && Notification.permission === 'granted' && S.rem.on;
+async function notify(title, body, tag){
+  const opt = {body, tag, icon:'icons/icon-192.png', badge:'icons/icon-192.png'};
+  try { const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.ready); if (reg) return await reg.showNotification(title, opt); } catch (e) {}
+  try { new Notification(title, opt); } catch (e) { toast(title + ' – ' + body); }
+}
+function remText(id){
+  const today = dayTotal(dkey()), t = tdee(), p = S.profile;
+  if (id === 'workout'){
+    if (level('strength').doneToday || level('cardio').doneToday) return null;
+    return ['Workout window is open', 'No workout logged yet today. A session keeps your muscle level up.'];
+  }
+  if (id === 'summary'){
+    if (!t) return ['Daily summary', `You logged ${fmt(today)} kcal today.`];
+    const d = today - t;
+    return ['Daily summary', `${fmt(today)} kcal eaten, about ${fmt(t)} burned. ` + (Math.abs(d) < 100 ? 'A maintenance day.' : d < 0 ? `A ${fmt(-d)} kcal deficit: heading down.` : `A ${fmt(d)} kcal surplus: heading up.`)];
+  }
+  const meal = id[0].toUpperCase() + id.slice(1), target = t ? t + p.goal : null;
+  return [`${meal} time`, target ? `Log your ${id}. ${fmt(Math.max(0, target - today))} kcal left today.` : `Don't forget to log your ${id}.`];
+}
+function tick(){
+  render();
+  if (!notifyOn()) return;
+  const k = dkey(), now = new Date(), mins = now.getHours()*60 + now.getMinutes();
+  S.fired = {[k]: S.fired[k] || {}};
+  for (const r of S.rem.items){
+    if (!r.on || S.fired[k][r.id]) continue;
+    const [h, m] = r.time.split(':').map(Number), due = h*60 + m;
+    if (mins >= due && mins - due <= 90){
+      S.fired[k][r.id] = 1;
+      const txt = remText(r.id); if (txt) notify(txt[0], txt[1], 'balance-' + r.id);
+    }
+  }
+  save();
+}
+function renderRem(){
+  const perm = canNotify() ? Notification.permission : 'unsupported';
+  $('remState').textContent = perm === 'unsupported' ? 'This browser does not support notifications. On iPhone, add the app to your Home Screen first.'
+    : perm === 'denied' ? 'Notifications are blocked for this site. Allow them in your browser settings.'
+    : notifyOn() ? 'Notifications are on.' : 'Notifications are off.';
+  $('remEnable').textContent = notifyOn() ? 'Turn off notifications' : 'Turn on notifications';
+  $('remRows').innerHTML = S.rem.items.map((r,i) => `<label class="switch" style="margin:0"><input type="checkbox" data-i="${i}" ${r.on?'checked':''}><span style="color:var(--text);font-size:15px">${r.label}</span><input type="time" data-i="${i}" value="${r.time}"></label>`).join('');
+}
+$('remRows').addEventListener('change', e => {
+  const r = S.rem.items[+e.target.dataset.i]; if (!r) return;
+  if (e.target.type === 'checkbox') r.on = e.target.checked; else if (e.target.value) { r.time = e.target.value; if (S.fired[dkey()]) delete S.fired[dkey()][r.id]; }
+  save();
+});
+$('bRem').onclick = () => { renderRem(); openD('dRem'); };
+$('remEnable').onclick = async () => {
+  if (notifyOn()) { S.rem.on = false; save(); return renderRem(); }
+  if (!canNotify()) return toast('Notifications are not supported here');
+  const perm = await Notification.requestPermission();
+  S.rem.on = perm === 'granted'; save(); renderRem();
+  if (S.rem.on) notify('Reminders are on', 'You will get nudges to log meals and workouts.', 'balance-on');
+};
+$('remTest').onclick = () => {
+  if (!canNotify() || Notification.permission !== 'granted') return toast('Turn on notifications first');
+  notify('Test notification', 'This is how reminders will look.', 'balance-test');
+};
+
+render();
+tick();
+setInterval(tick, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+if (!S.profile) openProfile();
+</script>
+</body>
+</html>
